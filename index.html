@@ -35,9 +35,21 @@
   Optional on any question:
        photo: "first-date.jpg"   // upload the image to the repo next to index.html
        photoCaption: "Brunswick, March 2023"
+       photos: ["one.jpg", "two.jpg", "three.jpg"]   // several photos side by side, instead of photo
 
   Keep the total at 24 questions across all rounds. Rounds can have any size.
   Line breaks in long text: use \n
+  3. Drag into order (she drags the items, then locks it in):
+       { q: "Order these, tallest first",
+         order: ["Matt", "Chris", "Elsa"],   // the right order; shown shuffled
+         topLabel: "Tallest", bottomLabel: "Shortest" }   // optional
+
+  4. Match names to titles (she drags the names, then locks it in):
+       { q: "Match them up",
+         match: [["Tallest", "Chris"], ["Funniest", "Matt"]] }   // [title, right name]
+
+  Numbered list for an answer or note: use square brackets, e.g.
+       answer: ["Matt", "Chris", "Elsa"]
 */
 
 window.QUIZ = {
@@ -78,9 +90,16 @@ window.QUIZ = {
         { q: "What's your go to coffee order?", answer: "Almond latte, even though it tastes terrible." },
         { q: "What's your favourite TV show?", answer: "How I Met Your Mother", note: "In English and French." },
         {
-          q: "Who are Charlotte's housemates?",
-          answer: "Currently Matt, Chris and Elsa (+ Maddi Chong)",
-          photo: "",          // add the image file name here, e.g. "housemates.jpg"
+          q: "Who's the tallest housemate? Drag each name next to the right title.",
+          match: [                                   // [title, the right name]. She sees the names shuffled.
+            ["Physically", "Chris"],
+            ["Energy wise", "Maddi"],
+            ["Lying down (ie width)", "Charlotte"],
+            ["Just generally being a nice guy", "Matt"],
+            ["For the blondest", "Elsa"]
+          ],
+          note: "Currently Matt, Chris and Elsa (+ Maddi Chong)",
+          photos: ["housemates-1.jpg", "housemates-2.jpg", "housemates-3.jpg"],   // upload the photos to the repo with these exact names
           photoCaption: ""
         }
       ]
@@ -404,8 +423,88 @@ main {
 .choice.is-answer { background: var(--pink); color: var(--paper); opacity: 1; }
 .choice.is-miss { text-decoration: line-through; opacity: 0.8; }
 
+/* Drag into order */
+.order__end {
+  margin: 0 0 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.order__end--bottom { margin: 0.35rem 0 0; }
+.order {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: pos;
+}
+.order__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3rem;
+  margin-bottom: 0.5rem;
+  padding: 0.55rem 0.9rem;
+  border: 2px solid var(--plum);
+  border-radius: 0.5rem;
+  background: var(--paper);
+  font-weight: 600;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  counter-increment: pos;
+}
+.order__item::before {
+  content: counter(pos);
+  min-width: 1.2rem;
+  font-weight: 800;
+  color: var(--pink);
+}
+.order__grip { margin-left: auto; opacity: 0.5; font-size: 1.2rem; line-height: 1; }
+.order__item.is-dragging {
+  z-index: 2;
+  cursor: grabbing;
+  background: var(--pink-soft);
+  box-shadow: 3px 3px 0 var(--plum);
+}
+.order.is-locked .order__item { cursor: default; touch-action: auto; }
+.order.is-locked .order__grip { display: none; }
+.order__item.is-right { background: var(--pink); color: var(--paper); }
+.order__item.is-right::before { color: var(--paper); }
+.order__item.is-off { text-decoration: line-through; opacity: 0.6; }
+.order-check { margin-top: 0.5rem; }
+
+/* Match names to titles: titles stay put, names move */
+.match {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0 0.5rem;
+}
+.match__labels { list-style: none; margin: 0; padding: 0; }
+.match__label,
+.match .order__item {
+  height: 3.6rem;
+  margin-bottom: 0.5rem;
+}
+.match__label {
+  display: flex;
+  align-items: center;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+.match .order__item::before { content: none; }
+.match .order__item { padding: 0.4rem 0.75rem; }
+
 /* Revealed answer */
 .reveal { margin-top: 1rem; }
+
+.reveal__answer.is-list,
+.reveal__note.is-list { padding-left: 2.4rem; }
+.reveal__note.is-list { padding-left: 1.6rem; }
+.is-list li + li { margin-top: 0.2rem; }
 
 .reveal__answer {
   width: fit-content;
@@ -439,6 +538,16 @@ main {
   transform: rotate(1deg);
 }
 .reveal__photo img { display: block; width: 100%; height: auto; }
+
+/* Several photos in one frame */
+.reveal__photo--group { max-width: 30rem; }
+.reveal__photo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.4rem;
+}
+.reveal__photo-grid a { display: block; }
+.reveal__photo-grid img { aspect-ratio: 3 / 4; object-fit: cover; }
 .reveal__photo figcaption {
   padding-top: 0.4rem;
   font-family: var(--font-hand);
@@ -640,6 +749,10 @@ main {
   var questions = [];
   QUIZ.rounds.forEach(function (round, r) {
     round.questions.forEach(function (item) {
+      if (Array.isArray(item.match)) {
+        item.order = item.match.map(function (pair) { return pair[1]; });
+        item.labels = item.match.map(function (pair) { return pair[0]; });
+      }
       questions.push({ round: r, data: item });
     });
   });
@@ -677,6 +790,14 @@ main {
       node.appendChild(k % 2 ? el("strong", null, part) : document.createTextNode(part));
     });
     return node;
+  }
+
+  // Text becomes a paragraph; a [list] becomes a numbered list.
+  function richBlock(className, value) {
+    if (!Array.isArray(value)) return elRich("p", className, value);
+    var list = el("ol", className + " is-list");
+    value.forEach(function (item) { list.appendChild(elRich("li", null, item)); });
+    return list;
   }
 
   function paragraphs(container, text) {
@@ -722,7 +843,26 @@ main {
     var controls = el("div", "q__controls");
     var choiceButtons = [];
 
-    if (Array.isArray(data.choices) && data.choices.length) {
+    var orderList = null;
+    if (Array.isArray(data.order) && data.order.length) {
+      if (data.topLabel) controls.appendChild(el("p", "order__end", data.topLabel));
+      orderList = el("ol", "order");
+      if (data.labels) {
+        var pairs = el("div", "match");
+        var labelCol = el("ol", "match__labels");
+        data.labels.forEach(function (text) { labelCol.appendChild(el("li", "match__label", text)); });
+        pairs.appendChild(labelCol);
+        pairs.appendChild(orderList);
+        controls.appendChild(pairs);
+      } else {
+        controls.appendChild(orderList);
+      }
+      if (data.bottomLabel) controls.appendChild(el("p", "order__end order__end--bottom", data.bottomLabel));
+      var check = el("button", "btn order-check", "Lock it in");
+      check.type = "button";
+      check.addEventListener("click", function () { lockOrder(i); });
+      controls.appendChild(check);
+    } else if (Array.isArray(data.choices) && data.choices.length) {
       var choices = el("div", "choices");
       data.choices.forEach(function (choice) {
         var b = el("button", "choice", choice);
@@ -744,19 +884,42 @@ main {
     var reveal_ = el("div", "reveal");
     reveal_.hidden = true;
     // Multiple choice already highlights the answer, so only open questions print it.
-    if (!choiceButtons.length) reveal_.appendChild(elRich("p", "reveal__answer", data.answer));
+    var orderAnswer = !orderList ? null : richBlock("reveal__answer", data.labels
+      ? data.labels.map(function (label, k) { return label + ": " + data.order[k]; })
+      : data.order);
+    if (orderAnswer) reveal_.appendChild(orderAnswer);
+    else if (!choiceButtons.length) reveal_.appendChild(richBlock("reveal__answer", data.answer));
     // Multiple choice can have a separate note for a wrong pick.
-    var noteRight = data.note ? elRich("p", "reveal__note", data.note) : null;
-    var noteWrong = choiceButtons.length && data.wrongNote ? elRich("p", "reveal__note", data.wrongNote) : null;
+    var noteRight = data.note ? richBlock("reveal__note", data.note) : null;
+    var noteWrong = (choiceButtons.length || orderList) && data.wrongNote ? richBlock("reveal__note", data.wrongNote) : null;
     if (noteRight) reveal_.appendChild(noteRight);
     if (noteWrong) reveal_.appendChild(noteWrong);
-    if (data.photo) {
-      var fig = el("figure", "reveal__photo");
-      var img = el("img");
-      img.src = data.photo;
-      img.alt = data.photoCaption || "";
-      img.loading = "lazy";
-      fig.appendChild(img);
+    var photoList = Array.isArray(data.photos) ? data.photos.filter(Boolean) : (data.photo ? [data.photo] : []);
+    if (photoList.length) {
+      var fig = el("figure", photoList.length > 1 ? "reveal__photo reveal__photo--group" : "reveal__photo");
+      var holder = fig;
+      if (photoList.length > 1) {
+        holder = el("div", "reveal__photo-grid");
+        holder.style.gridTemplateColumns = "repeat(" + Math.min(photoList.length, 3) + ", 1fr)";
+        fig.appendChild(holder);
+      }
+      photoList.forEach(function (src) {
+        var img = el("img");
+        img.src = src;
+        img.alt = data.photoCaption || "";
+        img.loading = "lazy";
+        if (photoList.length > 1) {
+          // Tap a photo to see it full size
+          var link = el("a");
+          link.href = src;
+          link.target = "_blank";
+          link.rel = "noopener";
+          link.appendChild(img);
+          holder.appendChild(link);
+        } else {
+          holder.appendChild(img);
+        }
+      });
       if (data.photoCaption) fig.appendChild(el("figcaption", null, data.photoCaption));
       reveal_.appendChild(fig);
     }
@@ -779,7 +942,7 @@ main {
     body.appendChild(verdict);
     li.appendChild(body);
 
-    nodes[i] = { li: li, controls: controls, choiceButtons: choiceButtons, reveal: reveal_, mark: mark, verdict: verdict, noteRight: noteRight, noteWrong: noteWrong };
+    nodes[i] = { li: li, controls: controls, choiceButtons: choiceButtons, orderList: orderList, orderCheck: orderList ? check : null, orderAnswer: orderAnswer, reveal: reveal_, mark: mark, verdict: verdict, noteRight: noteRight, noteWrong: noteWrong };
     return li;
   }
 
@@ -787,6 +950,93 @@ main {
     if (state[i].correct !== null) return;
     var data = questions[i].data;
     state[i] = { picked: choice, revealed: true, correct: choice === data.answer };
+    commit(i, true);
+  }
+
+  // ---------- Drag into order ----------
+  function shuffled(list) {
+    var out = list.slice();
+    for (var tries = 0; tries < 20; tries++) {
+      for (var k = out.length - 1; k > 0; k--) {
+        var j = Math.floor(Math.random() * (k + 1));
+        var t = out[k]; out[k] = out[j]; out[j] = t;
+      }
+      if (out.join("|") !== list.join("|")) break;
+    }
+    return out;
+  }
+
+  function currentOrder(i) {
+    return Array.prototype.map.call(nodes[i].orderList.children, function (li) { return li.dataset.value; });
+  }
+
+  function renderOrder(i) {
+    var s = state[i], data = questions[i].data, list = nodes[i].orderList;
+    if (!s.picked || s.picked.length !== data.order.length) { s.picked = shuffled(data.order); saveState(); }
+    list.innerHTML = "";
+    s.picked.forEach(function (value) {
+      var item = el("li", "order__item");
+      item.dataset.value = value;
+      item.tabIndex = 0;
+      item.appendChild(el("span", null, value));
+      item.appendChild(el("span", "order__grip", "\u2261"));
+      item.addEventListener("pointerdown", function (e) { startDrag(i, item, e); });
+      item.addEventListener("keydown", function (e) { keyMove(i, item, e); });
+      list.appendChild(item);
+    });
+  }
+
+  function startDrag(i, item, e) {
+    var list = nodes[i].orderList;
+    if (state[i].correct !== null || (e.button && e.button !== 0)) return;
+    e.preventDefault();
+    item.setPointerCapture(e.pointerId);
+    item.classList.add("is-dragging");
+    var grabOffset = e.clientY - item.getBoundingClientRect().top;
+
+    function move(ev) {
+      // Move the item to the slot under the pointer, then let it follow the finger.
+      item.style.transform = "";
+      var others = Array.prototype.filter.call(list.children, function (c) { return c !== item; });
+      var before = null;
+      for (var k = 0; k < others.length; k++) {
+        var r = others[k].getBoundingClientRect();
+        if (ev.clientY < r.top + r.height / 2) { before = others[k]; break; }
+      }
+      if (item.nextSibling !== before) list.insertBefore(item, before);
+      var top = item.getBoundingClientRect().top;
+      item.style.transform = "translateY(" + (ev.clientY - grabOffset - top) + "px)";
+    }
+    function end() {
+      item.classList.remove("is-dragging");
+      item.style.transform = "";
+      item.removeEventListener("pointermove", move);
+      item.removeEventListener("pointerup", end);
+      item.removeEventListener("pointercancel", end);
+      state[i].picked = currentOrder(i);
+      saveState();
+    }
+    item.addEventListener("pointermove", move);
+    item.addEventListener("pointerup", end);
+    item.addEventListener("pointercancel", end);
+  }
+
+  // Arrow keys move a focused item up or down.
+  function keyMove(i, item, e) {
+    if (state[i].correct !== null) return;
+    var list = nodes[i].orderList;
+    if (e.key === "ArrowUp" && item.previousElementSibling) list.insertBefore(item, item.previousElementSibling);
+    else if (e.key === "ArrowDown" && item.nextElementSibling) list.insertBefore(item.nextElementSibling, item);
+    else return;
+    e.preventDefault();
+    item.focus();
+    state[i].picked = currentOrder(i);
+    saveState();
+  }
+
+  function lockOrder(i) {
+    var picked = currentOrder(i);
+    state[i] = { picked: picked, revealed: true, correct: picked.join("|") === questions[i].data.order.join("|") };
     commit(i, true);
   }
 
@@ -810,13 +1060,24 @@ main {
     var s = state[i];
     var n = nodes[i];
     var data = questions[i].data;
-    var isChoice = n.choiceButtons.length > 0;
+    var isChoice = n.choiceButtons.length > 0 || !!n.orderList;
 
     n.li.classList.toggle("is-revealed", s.revealed);
     n.li.classList.toggle("is-correct", s.correct === true);
     n.li.classList.toggle("is-wrong", s.correct === false);
 
-    if (isChoice) {
+    if (n.orderList) {
+      var locked = s.correct !== null;
+      if (!n.orderList.children.length || !locked) renderOrder(i);
+      n.orderList.classList.toggle("is-locked", locked);
+      n.orderCheck.hidden = locked;
+      n.orderAnswer.hidden = s.correct !== false; // only spell out the right order if she got it wrong
+      Array.prototype.forEach.call(n.orderList.children, function (item, k) {
+        item.tabIndex = locked ? -1 : 0;
+        item.classList.toggle("is-right", locked && item.dataset.value === data.order[k]);
+        item.classList.toggle("is-off", locked && item.dataset.value !== data.order[k]);
+      });
+    } else if (isChoice) {
       n.choiceButtons.forEach(function (b) {
         var text = b.textContent;
         var locked = s.correct !== null;
