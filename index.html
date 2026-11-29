@@ -88,17 +88,18 @@ window.QUIZ = {
           note: "But I'm not even sure. Sorry."
         },
         { q: "What's your go to coffee order?", answer: "Almond latte, even though it tastes terrible." },
-        { q: "What's your favourite TV show?", answer: "How I Met Your Mother", note: "In English and French." },
+        { q: "What's your favourite TV show?", answer: "How I Met Your Mother", note: "In English and French. Mets ton costume!" },
         {
-          q: "Who's the tallest housemate? Drag each name next to the right title.",
+          q: "Who's the largest housemate, by every possible measure? Drag each name next to the right title. (Question inspired by Matt Robson).",
           match: [                                   // [title, the right name]. She sees the names shuffled.
-            ["Physically", "Chris"],
+            ["Height", "Chris"],
             ["Energy wise", "Maddi"],
-            ["Lying down (ie width)", "Charlotte"],
+            ["Height lying down (ie width)", "Charlotte"],
             ["Just generally being a nice guy", "Matt"],
-            ["For the blondest", "Elsa"]
+            ["Blondest", "Elsa"]
           ],
-          note: "Currently Matt, Chris and Elsa (+ Maddi Chong)",
+          note: "Well done. Sorry about the slander. You are skinny though diva",
+          wrongNote: "You've lacked honesty in you answers. Be true to yourself",
           photos: ["housemates-1.jpg", "housemates-2.jpg", "housemates-3.jpg"],   // upload the photos to the repo with these exact names
           photoCaption: ""
         }
@@ -117,7 +118,7 @@ window.QUIZ = {
         },
         {
           q: "What's the quickest way to die?",
-          answer: "Steal Charlotte's Tim Tams"
+          answer: "Steal Charlotte's Tim Tams (fatty)"
         },
         { q: "What does Charlotte turn into during exams?", answer: "Academic weapon or lil minga?", note: "Both are the right answer. ¿Por qué no los dos?" },
         { q: "List some of Charlotte's skills and attributes.", answer: "Gun skier, mediocre crossworder, terrible memory" },
@@ -146,7 +147,7 @@ window.QUIZ = {
           photo: "first-met.jpg",   // upload the photo to the repo with this exact name
           photoCaption: "peep you creaming your pants in the background"
         },
-        { q: "When did we start dating?", answer: "1 October 2026", note: "Well overdue... but you better remember this." },
+        { q: "When did we start dating?", answer: "1 October 2026", note: "Well overdue... but best decision I've ever made." },
         {
           q: "What's my favourite photo of us?",
           answer: "You're so cute!!",
@@ -169,8 +170,8 @@ window.QUIZ = {
           q: "Which is better, skiing or snowboarding?",
           choices: ["Skiing", "Snowboarding"],
           answer: "Skiing",
-          note: "Absolutely not, but I guess you're always right! Pairs nicely with your naarmy snowboarder boyfriend... also, can't wait for you to teach me how to ski :)",
-          wrongNote: "Correct answer, actually. But you don't believe that, so no point arguing."
+          note: "Absolutely not, but whatever you say beautiful. Pairs nicely with your naarmy snowboarder boyfriend... also, can't wait for you to teach me how to ski :)",
+          wrongNote: "Actually the correct answer. But you don't believe that, so no point arguing."
         }
       ]
     },
@@ -192,14 +193,14 @@ window.QUIZ = {
   scoreMessages: [
     { min: 0, text: "Seriously? I thought you were better than this. Must be that brain injury." },
     { min: 12, text: "This is quite unremarkable. Are you drunk? Expected better." },
-    { min: 18, text: "Very impressive. You know yourself well." },
+    { min: 18, text: "Very impressive. You know yourself well. How vain." },
     { min: 24, text: "Perfect, just like you of course." }
   ],
 
   finalMessage:
     "Happy birthday.\n" +
     "There are obviously so many more things I love about you, but if I went through them all, we'd be here till your next birthday.\n" +
-    "Thank you for all you do for me. Sorry this was a little late (over a month), but I hope you had a wonderful day. I love being a part of your life and can't wait for our future together.\n" +
+    "Thank you for all you do for me. Sorry this was a little late (over a month), it took me a bit longer than expected. I hope you had a wonderful day and enjoyed this quiz. I love being a part of your life and can't wait for our future together.\n" +
     "I love you very much, Nick",
 
   // Countdown shown under the final message.
